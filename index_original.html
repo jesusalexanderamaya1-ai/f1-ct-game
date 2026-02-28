@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>F1 CT - Ultimate Edition</title>
+    <style>
+        body { background: #000; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; font-family: 'Courier New', monospace; color: white; }
+        #gameContainer { position: relative; width: 95vw; max-width: 480px; aspect-ratio: 3/2; }
+        canvas { width: 100%; height: 100%; image-rendering: pixelated; border: 4px solid #444; background: #001; display: block; }
+        .ui-layer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85%; background: rgba(0,0,0,0.95); padding: 15px; border: 2px solid #0f0; text-align: center; z-index: 100; border-radius: 8px; box-sizing: border-box; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; width: 100%; max-width: 400px; gap: 10px; padding: 15px; box-sizing: border-box; }
+        .btn { height: 75px; background: #222; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; -webkit-user-select: none; user-select: none; touch-action: none; border-bottom: 5px solid #000; }
+        .btn:active { background: #444; border-bottom: 0; transform: translateY(4px); }
+        .btn-gas { background: #0d0; grid-column: 3; color: black; }
+        input { width: 90%; padding: 10px; margin: 10px 0; background: #111; color: #fff; border: 1px solid #0f0; font-family: inherit; text-align: center; }
+        button { padding: 12px; background: #0f0; color: #000; border: none; font-weight: bold; width: 100%; margin: 5px 0; border-radius: 4px; font-family: inherit; }
+        .hidden { display: none !important; }
+        .podium-container { display: flex; justify-content: center; align-items: flex-end; gap: 5px; margin: 15px 0; height: 100px; }
+        .podium-step { width: 60px; background: #333; border: 1px solid #fff; position: relative; display: flex; flex-direction: column; align-items: center; }
+        .p1 { height: 80px; background: gold; color: black; }
+        .p2 { height: 60px; background: #c0c0c0; color: black; }
+        .p3 { height: 45px; background: #cd7f32; color: black; }
+        .driver-name { font-size: 8px; font-weight: bold; margin-top: -15px; background: black; color: white; padding: 2px; width: 100%; overflow: hidden; }
+    </style>
+</head>
+<body>
+
+<div id="gameContainer">
+<canvas id="gameCanvas" width="240" height="160"></canvas>
+</div>
+
+<div class="controls">
+<div class="btn" id="leftBtn">◀</div>
+<div class="btn" id="rightBtn">▶</div>
+<div class="btn btn-gas" id="gasBtn">GAS</div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let speed = 0, playerX = 0, inputDir = 0, isGas = false;
+
+function update() {
+    ctx.fillStyle = "#001";
+    ctx.fillRect(0,0,240,160);
+    speed = isGas ? Math.min(speed + 0.2, 12) : Math.max(speed - 0.3, 0);
+    playerX -= inputDir * speed * 0.6;
+    ctx.fillStyle = "#0f0";
+    ctx.fillRect(120 + playerX - 10, 120, 20, 20);
+    requestAnimationFrame(update);
+}
+
+const setupBtn = (id, press) => {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', e => { e.preventDefault(); press(true); });
+    el.addEventListener('touchend', e => { e.preventDefault(); press(false); });
+};
+
+setupBtn('leftBtn', v => inputDir = v ? -1 : 0);
+setupBtn('rightBtn', v => inputDir = v ? 1 : 0);
+setupBtn('gasBtn', v => isGas = v);
+
+update();
+</script>
+</body>
+</html>
